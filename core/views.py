@@ -163,8 +163,8 @@ def api_crear_reporte(request):
 
 
 def api_reportes_activos(request):
-    """Devuelve los incidentes validados que tengan coordenadas para mostrarlos en el mapa."""
-    reportes = ReporteIncidente.objects.filter(estado='validado', latitud__isnull=False, longitud__isnull=False)
+    """Devuelve los incidentes aprobados que tengan coordenadas para mostrarlos en el mapa."""
+    reportes = ReporteIncidente.objects.filter(estado='aprobado', latitud__isnull=False, longitud__isnull=False)
     data = []
     for r in reportes:
         data.append({

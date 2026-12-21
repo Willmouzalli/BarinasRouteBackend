@@ -5,17 +5,12 @@ from .models import PuntoInteres, Parada, Linea, Variante, RutaParada, ReporteIn
 # --- ACCIONES PERSONALIZADAS DE GESTIÓN VIAL ---
 @admin.action(description="Aprobar reportes seleccionados (Publicar en mapa)")
 def aprobar_reportes(modeladmin, request, queryset):
-    queryset.update(estado='validado')
+    queryset.update(estado='aprobado')
 
 
 @admin.action(description="Rechazar reportes seleccionados")
 def rechazar_reportes(modeladmin, request, queryset):
     queryset.update(estado='rechazado')
-
-
-@admin.action(description="Marcar reportes como resueltos/finalizados")
-def resolver_reportes(modeladmin, request, queryset):
-    queryset.update(estado='resuelto')
 
 
 # --- ADMINISTRACIÓN DE MODELOS ---
@@ -66,4 +61,4 @@ class ReporteIncidenteAdmin(admin.ModelAdmin):
     list_display = ('titulo', 'tipo', 'estado')
     list_filter = ('estado', 'tipo')
     search_fields = ('titulo', 'descripcion')
-    actions = [aprobar_reportes, rechazar_reportes, resolver_reportes]
+    actions = [aprobar_reportes, rechazar_reportes]
