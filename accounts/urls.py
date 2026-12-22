@@ -1,9 +1,11 @@
 from django.urls import path
-from django.contrib.auth import views as auth_views
-from . import views
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from .api_views import MeView, RegistroView
 
 urlpatterns = [
-    path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
-    path('logout/', views.logout_view, name='logout'),
-    path('register/', views.register_view, name='register'),
+    path("auth/registro/", RegistroView.as_view(), name="api-auth-registro"),
+    path("auth/login/", TokenObtainPairView.as_view(), name="api-auth-login"),
+    path("auth/refresh/", TokenRefreshView.as_view(), name="api-auth-refresh"),
+    path("auth/me/", MeView.as_view(), name="api-auth-me"),
 ]

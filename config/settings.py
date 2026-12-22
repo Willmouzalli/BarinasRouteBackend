@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -23,9 +24,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Librerías para estilizar con Bootstrap 5
-    "crispy_forms",
-    "crispy_bootstrap5",
     # Aplicaciones del proyecto
     "accounts.apps.AccountsConfig",
     "core",
@@ -51,7 +49,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -137,22 +135,14 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-if (BASE_DIR / "static").exists():
-    STATICFILES_DIRS = [BASE_DIR / "static"]
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Configuración del paquete de formularios con Bootstrap 5
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
-CRISPY_TEMPLATE_PACK = "bootstrap5"
-
-# Rutas de redirección del sistema de autenticación
-LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "home"
-LOGIN_URL = "login"
-# Permitir consumo desde Vite.js en desarrollo
+# Rutas de redirección para el admin técnico de Django
+LOGIN_URL = "/admin/login/"
+# Permitir consumo desde Vite.js en desarrollo y producción (CORS_ALLOWED_ORIGINS)
 
 extra_origins = [
     o.strip()
@@ -174,11 +164,23 @@ CSRF_TRUSTED_ORIGINS = [
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
     ],
+    "DEFAULT_THROTTLE_CLASSES": [
+        "core.throttles.AnonWriteThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon_write": "30/min",
+    },
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
 }
 IS_PROD = not DEBUG
 
@@ -206,4 +208,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "BarinasRoute API",
     "DESCRIPTION": "API REST para movilidad urbana, rutas, paradas, puntos de interés e incidentes viales en Barinas.",
     "VERSION": "1.0.0",
+    "ENUM_NAME_OVERRIDES": {
+        "EstadoPuntoInteresEnum": "core.models.PuntoInteres.ESTADOS",
+        "EstadoReporteIncidenteEnum": "core.models.ReporteIncidente.ESTADOS",
+    },
 }
